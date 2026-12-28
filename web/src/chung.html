@@ -75,7 +75,7 @@ window.aiViet=async(q)=>{if(aiChay)return false
  try{let ket=await goi(lenh,ma),them=''
   if(kiem&&!ket.cat){const sua=await kiem();if(sua){const truoc=o.value;dang='sửa chỗ chưa đúng dạng';try{const k2=await goi(sua+'\n\nKỊCH BẢN HIỆN TẠI:\n```\n'+truoc+'\n```',maM);if(k2.cat||o.value.length<truoc.length*.6)throw 0;ket=k2;them=await kiem()?' Vẫn còn chỗ cần xem lại ở dưới ô kịch bản.':''}catch(e){if(e&&e.name==='AbortError')throw e;o.value=truoc;bao();them=' Còn chỗ cần xem lại ở dưới ô kịch bản.'}}}
   bao();H.dataset.k='xong';dung.remove();b.textContent=model+' đã '+viec+' xong';sp.textContent='Mất '+gio()+', miễn phí.'+(ket.cat?' Bài dài quá nên bị cắt cuối, hãy chọn phim ngắn hơn.':them||' Đọc lại một lượt trước khi dựng.')
-  if(!nguyen)nutMoi('Thử AI khác',()=>window.aiViet({...q,ma:{sealion:'gemma',gemma:'gptoss',gptoss:'sealion'}[maM]}));if(cu.trim())nutMoi('Lấy lại bản cũ',()=>{o.value=cu;bao();H.remove()})
+  if(!nguyen)nutMoi('Thử AI khác',()=>window.aiViet({...q,ma:{gemma:'sealion',sealion:'gptoss',gptoss:'gemma'}[maM]}));if(cu.trim())nutMoi('Lấy lại bản cũ',()=>{o.value=cu;bao();H.remove()})
   ok=true}
  catch(e){o.value=cu;bao();dung.remove();H.dataset.k='loi';const ng=e.name==='AbortError';b.textContent=ng?'Đã dừng':'Chưa viết được';sp.textContent=ng?'Kịch bản cũ vẫn giữ nguyên.':e.message}
  finally{clearInterval(dem);aiChay=null;nut.disabled=false}
