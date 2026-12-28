@@ -4,7 +4,7 @@ import os, re
 O = os.path.dirname(os.path.abspath(__file__)); doc = lambda f: open(os.path.join(O, f), encoding='utf-8').read()
 may = doc('may.js'); a = may.index('const NOI_={'); b = may.index('const timBuoi='); noi = may[a:b]
 bo = re.search(r'^const bo=.*$', may, re.M).group(0)
-T = ['canh.js', 'phong.js', 'do_vat.js', 'kho.js', 'canh_duhoc.js', 'canh_cotich.js', 'canh_them.js', 'cam_tay.js', 'khuon.js', 'cam_tay2.js', 'canh_khuon.js', 've_them.js', 've_phang.js']
+T = ['canh.js', 'phong.js', 'do_vat.js', 'kho.js', 'canh_duhoc.js', 'canh_cotich.js', 'canh_them.js', 'canh_cuchi.js', 'cam_tay.js', 'khuon.js', 'cam_tay2.js', 'canh_khuon.js', 've_them.js', 've_phang.js']
 s = '// TỆP TỰ SINH bởi anime/gop_hinh.py, đừng sửa tay\nconst HP=(()=>{' + bo + '\nconst VAI={},NGHE_TU={},MU_={},ghepVai=()=>({id:null}),VO=()=>{};\n'
 for f in T:
     if f == 've_them.js': s += noi + '\nfor(const k in NOI_)if(!KHO[k])delete NOI_[k];\n'
