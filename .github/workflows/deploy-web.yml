@@ -26,6 +26,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Cai thu vien
+        run: npm ci --no-audit --no-fund
       - name: Dang web
         run: npx --yes wrangler@4 deploy
       - name: Cai ma bi mat

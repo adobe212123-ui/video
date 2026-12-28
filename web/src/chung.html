@@ -25,6 +25,9 @@
 .tamluu button{display:block;width:100%;min-height:54px;border-radius:14px;border:0;font:700 17px -apple-system,system-ui,sans-serif;margin-top:10px;background:#f1e8d8;color:#17130f}.tamluu .luu{background:#c8202c;color:#fff}.tamluu .luu[disabled]{opacity:.45}
 .xemto{position:fixed;inset:0;z-index:9999;background:#100d0c;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 8px) 0 calc(env(safe-area-inset-bottom) + 8px)}
 .xemto button{align-self:flex-end;margin:0 12px 8px;min-height:46px;padding:0 22px;border:0;border-radius:23px;background:#fff;color:#17130f;font:700 16px -apple-system,system-ui,sans-serif}.xemto video,.xemto img{flex:1;min-height:0;width:100%;max-width:100%;max-height:none;margin:0;object-fit:contain;background:none;border-radius:0}
+.clviet{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0;padding:12px 14px;border:2px solid #17130f;border-radius:14px;background:#fff8dc;color:#17130f;font:500 15px/1.45 'Segoe UI',-apple-system,system-ui,sans-serif}
+.clviet>div{flex:1 1 200px;min-width:0}.clviet b{display:block;font-weight:800}.clviet span{display:block;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.clviet[data-k=loi]{background:#fdeaea;border-color:#b3131f}
+.clviet button{width:auto!important;min-height:44px;margin:0!important;padding:8px 16px!important;border:1.5px solid #17130f;border-radius:12px;background:#fff;color:#17130f;font:700 15px 'Segoe UI',-apple-system,system-ui,sans-serif;cursor:pointer}.clviet button[hidden]{display:none}
 </style>
 <nav id="dayApp" aria-label="Các phần mềm">
 <a href="/anime"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.4 5.3 5.8.6-4.3 3.9 1.2 5.7L12 16.1 6.9 19l1.2-5.7L3.8 9.4l5.8-.6z"/></svg><span>Anime</span><small>Du học, cổ tích</small></a>
@@ -53,6 +56,28 @@ window.layLoiVideo=async(url,bao)=>{const K='loi_viec',cu=()=>{try{return JSON.p
  for(;;){const s=Math.round((Date.now()-t0)/1000);if(s>900)throw Error('Video quá dài, chưa chép xong. Lát nữa bấm Lấy lời lại, máy sẽ lấy tiếp.');bao&&bao(s);await new Promise(k=>setTimeout(k,4000))
   try{d=await goi('/api/chep-loi/'+job)}catch(e){if(e.ma===422||e.ma===400||e.ma===401){nho({});throw e}continue}
   if(d.text){nho({});return d.text}}}
+// ---- Claude viết kịch bản: chữ hiện dần vào ô o, có tên model đang viết. nguyen=1: giữ cả câu trả lời, không tách khối mã
+const lopKb=s=>{const K=[...s.matchAll(/```[^\n`]*\n([\s\S]*?)(?:\n```|$)/g)].map(m=>m[1]);return(K.length?K.join('\n\n'):s).trim()}
+let clChay=null
+window.claudeViet=async({nut,o,lenh,system,tim,kho,nguyen,viec='viết kịch bản',xong})=>{if(clChay)return false
+ const K=nut.closest('.ds,.lenh,.hang,.row,p')||nut;let H=K.nextElementSibling;if(!H||!H.classList.contains('clviet')){H=document.createElement('div');H.className='clviet';H.setAttribute('role','status');H.innerHTML='<div><b></b><span></span></div><button type=button></button>';K.after(H)}
+ const b=H.querySelector('b'),sp=H.querySelector('span'),n=H.querySelector('button'),cu=o.value,t0=Date.now(),dh=clChay=new AbortController();let model='Claude',lam='nghi',chu='',ket=null
+ const gio=()=>{const s=Math.round((Date.now()-t0)/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},ve=()=>{b.textContent=model+({nghi:' đang nghĩ',tim:' đang tìm nguồn chính thức',viet:' đang '+viec})[lam];const c=chu.trim()?chu.trim().split(/\s+/).length:0;sp.textContent=gio()+(c?' · đã viết '+c+' chữ':'')}
+ H.dataset.k='chay';n.hidden=false;n.textContent='Dừng';n.onclick=()=>dh.abort();nut.disabled=true;ve();const dem=setInterval(ve,1000)
+ try{const r=await fetch('/api/viet',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({lenh,system,tim,kho}),signal:dh.signal})
+  if(!r.ok)throw Error((await r.json().catch(()=>({}))).error||'Lỗi '+r.status)
+  const d=r.body.getReader(),g=new TextDecoder();let dam=''
+  for(;;){const{done,value}=await d.read();if(done)break;dam+=g.decode(value,{stream:true});const L=dam.split('\n');dam=L.pop();for(const l of L){if(!l)continue;const x=JSON.parse(l);if(x.loi)throw Error(x.loi);if(x.model)model=x.model;if(x.viec)lam=x.viec;if(x.xong){ket=x;chu=x.chu}else if(x.chu)chu+=x.chu}
+   if(chu){o.value=nguyen?chu.trim():lopKb(chu);o.scrollTop=o.scrollHeight}ve()}
+  if(!ket)throw Error('Mất kết nối giữa chừng, hãy bấm lại.')
+  o.value=nguyen?chu.trim():lopKb(chu);o.dispatchEvent(new Event('input',{bubbles:true}))
+  H.dataset.k='xong';b.textContent=model+' đã '+viec+' xong';sp.textContent='Mất '+gio()+(ket.gia==null?'':', tốn khoảng '+ket.gia.toFixed(3).replace('.',',')+' đô')+(ket.cat?'. Bài dài quá nên bị cắt cuối, hãy chọn phim ngắn hơn.':'. Đọc lại một lượt trước khi dựng.')
+  n.hidden=!cu.trim();n.textContent='Lấy lại bản cũ';n.onclick=()=>{o.value=cu;o.dispatchEvent(new Event('input',{bubbles:true}));H.remove()}
+  return true}
+ catch(e){o.value=cu;H.dataset.k='loi';const dung=e.name==='AbortError';b.textContent=dung?'Đã dừng':'Chưa viết được';sp.textContent=dung?'Kịch bản cũ vẫn giữ nguyên.':/CLAUDE_KEY\)\.$/.test(e.message)?'Trang chưa gắn khóa Claude. Trên GitHub: Settings, Secrets and variables, Actions, thêm CLAUDE_KEY rồi chạy lại Dang trang web.':e.message;n.hidden=true;return false}
+ finally{clearInterval(dem);clChay=null;nut.disabled=false;if(H.dataset.k==='xong'&&xong)xong()}}
+// ghi tên model vào chỗ [data-model]
+addEventListener('DOMContentLoaded',()=>fetch('/api/viet').then(r=>r.ok?r.json():null).then(d=>{if(d)for(const e of document.querySelectorAll('[data-model]'))e.textContent=d.model+(d.co?'':', chưa gắn khóa')}).catch(()=>{}))
 // ---- lưu vào Ảnh: tải ngay trong trang, xong thì chạm một lần nữa để mở bảng "Lưu video" của máy. Không rời trang.
 const DA=new Map()
 async function lay(url,bao){if(DA.has(url))return DA.get(url);const r=await fetch(url);if(!r.ok)throw 0;const tong=+r.headers.get('content-length')||0,ten=((r.headers.get('content-disposition')||'').match(/filename="([^"]+)"/)||[])[1],anh=/image/.test(r.headers.get('content-type')||''),P=[];let co=0;if(r.body&&r.body.getReader){const d=r.body.getReader();for(;;){const{done,value}=await d.read();if(done)break;P.push(value);co+=value.length;bao(tong?Math.min(99,Math.round(co/tong*100)):0,co)}}else P.push(await r.blob());const f=new File(P,ten||(anh?'anh_bia.jpg':'phim.mp4'),{type:anh?'image/jpeg':'video/mp4'});if(DA.size>1)DA.delete(DA.keys().next().value);DA.set(url,f);return f}
