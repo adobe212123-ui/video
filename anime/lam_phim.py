@@ -63,10 +63,22 @@ def ghep(tam, out):
     open(f'{tam}/ds.txt', 'w').write(''.join(f"file 'hinh_{k:03d}.mp4'\n" for k in range(n))); subprocess.run([FF, '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', f'{tam}/ds.txt', '-i', f'{tam}/tieng.m4a', '-map', '0:v', '-map', '1:a', '-c', 'copy', '-shortest', '-movflags', '+faststart', f'{out}/{ten}.mp4'], check=True)
     os.replace(f'{tam}/bia_doc.jpg', f'{out}/bia_doc.jpg')
     return {'ok': True, 'loai': 'anime', 'che': d['job'].get('che', ''), 'kieu': d['kb']['kieu'], 'title': d['kb']['ten'], 'seconds': round(d['T'], 1), 'file': ten + '.mp4', 'co_doc': True, 'canh_bao': d['kb']['bao'][:30], 'bai': d['kb']['bai'][:3000], 'doc_chua_ro': d['doc_chua_ro'], 'cau_mat_tieng': d['cau_mat_tieng'], 'chua_kiem_giong': d['chua_kiem_giong'], 'phut_dung': round((time.time() - d['t0']) / 60, 1), 'script': d['job']['script']}
+XEM = '''([s,o,b])=>{const kb=docKB(s,o);if(!kb.loi.length)return null;dungKB(kb,kb.loi.map(l=>Math.max(.7,l.loi.split(/\\s+/).length/(kb.kieu==='ke'?4.6:4.2))));ENV_=[.5];
+ const S=TL_.shots.filter(s=>s.t1-s.t0>.7).slice(0,60),V=kb.tuVe.slice(0,12),n=S.length+V.length,cot=6,w=360,h=640,a=cvs(cot*w,Math.ceil(n/cot)*h),g=a.getContext('2d');window.XT={S,V,cot,w,h,a,g};return{n:S.length,ve:V.map(v=>v.id),cot,tong:n,ten:kb.ten};}'''
+XEM1 = '''i=>{const{S,V,cot,w,h,g}=XT,x=i%cot*w,y=(i/cot|0)*h;if(i<S.length){const s=S[i];veKB(s.t0+(s.t1-s.t0)*.6);g.drawImage(C,x,y,w,h);}else{const v=V[i-S.length];if(v.loai==='nguoi')g.drawImage(anhVai(v.id,w,h),x,y,w,h);else if(v.loai==='do'){g.fillStyle='#efe3ce';g.fillRect(x,y,w,h);g.drawImage(anhVat(v.id,360),x,y+(h-w)/2,w,w);}else{xemCanh(v.id,undefined,1,0);g.drawImage(C,x,y,w,h);}}}'''
+def xem(job, out):
+    nhip = canh_treo(); os.makedirs(out, exist_ok=True); t0 = time.time()
+    with sync_playwright() as p:
+        b, pg, loi = mo(p); k = pg.evaluate(XEM, [job['script'], tuy(job), 0])
+        if not k: return ghi(out, {'ok': False, 'error': 'Kịch bản chưa có câu nào để đọc.'})
+        for i in range(k['tong']): pg.evaluate(XEM1, i); nhip[:] = [time.time(), 60]
+        open(f'{out}/xem.jpg', 'wb').write(base64.b64decode(pg.evaluate("()=>XT.a.toDataURL('image/jpeg',.84)").split(',')[1])); assert not loi, loi
+    ghi(out, {'ok': True, **k}); log(f"Vẽ thử {k['tong']} hình: {time.time() - t0:.0f}s")
 def ghi(out, info): os.makedirs(out, exist_ok=True); json.dump(info, open(f'{out}/info.json', 'w', encoding='utf-8'), ensure_ascii=False)
 def loi_(e): traceback.print_exc(); return {'ok': False, 'loai': 'anime', 'error': ('' if isinstance(e, RuntimeError) else 'Máy dựng gặp lỗi, hãy gửi dòng này cho Claude: ') + str(e)[:400]}
 if __name__ == '__main__':
     A = sys.argv[1:]
+    if A[0] == '--xem': xem(json.load(open(A[1], encoding='utf-8')), A[2]); sys.exit()
     if A[0] == '--phan': phan(A[1], int(A[2])); sys.exit()
     try:
         if A[0] == '--giong': giong(json.load(open(A[1], encoding='utf-8')), A[2]); sys.exit()

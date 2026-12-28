@@ -1,6 +1,16 @@
 // MÁY TỰ VẼ THÊM: đọc khối "VẼ ĐỒ" và "VẼ CẢNH" trong kịch bản, dựng thành hình khối. Không chạy mã lạ, chỉ nhận vài lệnh vẽ.
 const SO_=/[-+]?\d+(?:[.,]\d+)?/g,MAU_=/#[0-9a-f]{6}\b/gi,kep2=(v,a,b)=>Math.max(a,Math.min(b,v));
 const tenMon=(cho,ng)=>Object.values(MON).filter(m=>m.cho===cho&&(ng===undefined||!!m.ngoai===ng)).map(m=>m.ten).join(', ');
+const HUONG_NGUOI=()=>`Bạn KHÔNG phải vẽ. Phần mềm có sẵn các bộ phận dựng đẹp, bạn chỉ TẢ người đó bằng đúng một dòng, phần mềm tự ghép:
+VẼ NGƯỜI: tên kiểu người = người gốc, áo loại màu, quần hoặc váy màu, tóc kiểu màu, mũ màu, chi tiết khác
+
+Người gốc, chọn MỘT, hợp giới tính và tuổi: bạn nam, bạn nữ, nam du học sinh, nữ du học sinh, anh tư vấn, cô giáo, chú hàng xóm (trung niên), cô hàng xóm (trung niên), bố quê, bà chủ nhà, ông (già), bà (già), bé trai, bé gái.
+Áo: áo thun, sơ mi, sơ mi kẻ caro, áo sọc, áo khoác, vest, sơ mi cà vạt, áo hoa, áo bà ba, áo dài, áo phản quang, áo thể thao, áo lính, áo cà sa, áo cổ trang, áo siêu nhân.
+Tóc: tóc xù, tóc chải, tóc búi, tóc dài, tóc búi cao, hói, đầu trọc.
+Trên đầu, tối đa một thứ: ${Object.values(MU_).map(m=>m.ten).join(', ')}.
+Chi tiết khác, chỉ khi cần: tạp dề, đeo kính, có ria, râu ngắn, râu dài, béo, gầy, cao lớn, da ngăm.
+Màu viết ngay sau món đó bằng tên màu hoặc mã #rrggbb. Chọn trang phục để người xem nhìn vào biết ngay người đó làm nghề gì.`,MAU_NGUOI=`VẼ NGƯỜI: người nuôi ong = chú hàng xóm, áo khoác #f4f0e0, quần trắng, mũ rơm vàng nhạt, có ria
+VẼ NGƯỜI: cô bán trà sữa = bạn nữ, áo thun hồng, tạp dề #7a4a2c, tóc búi nâu, mũ lưỡi trai hồng, quần đen`;
 const HUONG_VE=()=>`Bạn KHÔNG phải vẽ. Phần mềm có sẵn các món dựng đẹp, bạn chỉ CHỌN TÊN MÓN và MÀU, phần mềm tự xếp chỗ.
 
 BỐI CẢNH viết như sau, mỗi mục một dòng, thiếu mục nào cũng được:
@@ -49,7 +59,7 @@ function khoiVe(L,cmd,l,A,o={}){l=l.replace(/#([0-9a-f])([0-9a-f])([0-9a-f])(?![
  return 0;}
 const LENH_VE=/^(hộp|cầu|trụ|nón|ống|chữ|cửa sổ|đồ|cây|nhà)(?=\s|"|$)|^(biển|sau|sàn|tường|bên|hai bên|trần|treo|nền)(?=\s*[:：])/i,maBam=s=>{let h=5381;for(const c of s)h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36);};
 // tách các khối VẼ ra khỏi kịch bản, đăng ký vào kho. Trả {con: kịch bản còn lại, ten: [...], loi: [...]}
-function docVe(s){for(const k of Object.keys(VAT))if(VAT[k].tu)delete VAT[k];for(const k of Object.keys(KHO))if(KHO[k].tu){delete KHO[k];delete NOI_[k];}const loi=[],ten=[],D=s.split(/\r?\n/);let b=null;const B=[];
+function docVe(s){for(const k in NGHE_TU)delete NGHE_TU[k];for(const k of Object.keys(VAI))if(VAI[k].tu)delete VAI[k];const nguoi=[];s=s.normalize('NFC').replace(/^[ \t]*VẼ\s+NGƯỜI\s*[:：]\s*([^=|\n]{1,40})[=|]([^\n]{3,300})$/gimu,(_,t,m)=>{t=bo(t).replace(/["'<>]/g,'');NGHE_TU[t]=m.replace(/\|/g,',').trim();nguoi.push(t);return'';});for(const k of Object.keys(VAT))if(VAT[k].tu)delete VAT[k];for(const k of Object.keys(KHO))if(KHO[k].tu){delete KHO[k];delete NOI_[k];}const loi=[],ten=[],D=s.split(/\r?\n/);let b=null;const B=[];
  for(let i=0;i<D.length;i++){const l=D[i].trim().replace(/^(?:[-•*]\s+)/,''),m=l.match(/^VẼ\s+(ĐỒ|CẢNH)\s*:\s*(.+)$/i);if(m){b={loai:/cảnh/i.test(m[1])?'canh':'do',dau:m[2].split('|').map(x=>x.trim()),L:[],n:i};B.push(b);D[i]='';continue;}if(!b)continue;if(!l||l.startsWith('#')&&!/^#[0-9a-f]{6}/i.test(l)){D[i]='';continue;}const c=l.normalize('NFC').match(LENH_VE);if(c){if(b.L.length<140)b.L.push([(c[1]||c[2]).toLowerCase(),l.normalize('NFC'),i]);D[i]='';}else b=null;}
  for(const b of B){const t=(b.dau[0]||'').normalize('NFC').toLowerCase().replace(/["'<>]/g,'').slice(0,40),y=b.dau.slice(1).join(' | ').toLowerCase();const mau2=(y.match(/#[0-9a-f]{6}\b/g)||[]),chu=(b.dau.slice(1).join(' | ').match(/["“]([^"”]{1,24})["”]/)||[])[1],kn=b.loai==='do'&&!b.L.length&&t&&timKhuon(y),cu_=b.L.some(x=>!LENH_KHUON.test(x[1]));
   if(kn){const K=KHUON[kn],ma='tu_'+maBam(t+y);ten.push({loai:'do',ten:t,id:ma});vat(ma,t,[t.replace(/^(cái|chiếc|con|cây|quả|tờ|bộ|đôi|tấm|bức) /,'')].filter(x=>x.length>2),CAM_(y)||K.cam,(L,A)=>K.ve(L,A,mau2,chu),{tu:1});continue;}
@@ -66,27 +76,29 @@ function docVe(s){for(const k of Object.keys(VAT))if(VAT[k].tu)delete VAT[k];for
     anh(g){this.ve_=g;},dung(L){const S_=this,g=S_.ve_,A=f=>{const i=(S_.o_=(S_.o_||0)+1)-1,x=(i%8)*256,y=((i/8|0)%8)*256;if(g){g.save();g.translate(x,y);g.beginPath();g.rect(0,0,256,256);g.clip();g.textAlign='center';g.textBaseline='middle';f(g);g.restore();}return[(x+2)/2048,(y+2)/2048,(x+254)/2048,(y+254)/2048];};S_.o_=0;
      if(ngoai){datNen(L,sn,9,-1.6,14,kieu||13);if(co_)thamCo(L,-8,8,3.4,12,3600,{hoa:.03});}else phongHop(L,{x:2.7,z:5,h:3,t:tg,s:sn,sm:kieu,tr_:mix(tg,'#ffffff',.5)});
      for(const[c,l]of b.L)try{khoiVe(L,c,l,A,{canh:1,dem:buoi==='dem',sau:ngoai?6:4.995});}catch(e){}if(!ngoai)for(const x of[-1.2,1.2])if(buoi!=='dem')L.hop(x-.5,2.96,1.9,x+.5,3.0,2.15,'#ffffff',6);}};NOI_[ma]=[t];}}
- return{con:D.join('\n'),ten,loi};}
+ for(const t of nguoi)ten.push({loai:'nguoi',ten:t,id:ghepVai(t,t).id});return{con:D.join('\n'),ten,loi};}
 // câu lệnh nhờ AI vẽ những thứ còn thiếu
 const lenhVe=(T,truyen='')=>`Bạn là người dựng cảnh cho phim hoạt hình. Hãy dựng những thứ sau:
-${T.map(x=>`- ${x.loai==='canh'?'CẢNH':'ĐỒ'}: ${x.ten}${x.bu?` (buổi ${x.bu})`:''}`).join('\n')}
+${T.map(x=>`- ${{canh:'CẢNH',do:'ĐỒ',nguoi:'NGƯỜI'}[x.loai]}: ${x.ten}${x.bu?` (buổi ${x.bu})`:''}`).join('\n')}
 ${truyen?`\nDùng trong câu chuyện: ${truyen.slice(0,600)}\n`:''}
-${HUONG_VE()}
+${T.every(x=>x.loai==='nguoi')?HUONG_NGUOI():HUONG_VE()+(T.some(x=>x.loai==='nguoi')?'\n\nNGƯỜI:\n'+HUONG_NGUOI():'')}
 
 VÍ DỤ ĐÚNG DẠNG:
-${MAU_VE}
+${T.every(x=>x.loai==='nguoi')?MAU_NGUOI:MAU_VE+(T.some(x=>x.loai==='nguoi')?'\n'+MAU_NGUOI:'')}
 
 Giữ đúng tên như danh sách cần dựng. Chỉ dùng tên món có trong danh sách của phần mềm. CHỈ trả về các khối VẼ trong MỘT khối mã, không giải thích.`;
 // lấy một bản vẽ từ câu trả lời của AI, ép đúng tên đã hỏi. Sai dạng thì trả null
-function nhanVe(tl,x){const D=String(tl||'').normalize('NFC').split(/\r?\n/).map(l=>l.trim().replace(/^(?:[-•*>]\s+|\d+[.)]\s+|\*\*)/,'').replace(/\*\*$/,'').trim());let dau=null;const ra=[];
+function nhanVe(tl,x){if(x.loai==='nguoi'){const M=[...String(tl||'').normalize('NFC').matchAll(/VẼ\s+NGƯỜI\s*[:：]\s*([^=|\n]{1,60})[=|]([^\n]{3,300})/giu)].map(m=>[bo(m[1]),m[2].replace(/[|;]/g,',').replace(/[*`]/g,'').trim()]),k=M.find(m=>m[0]===x.ten)||M[0];return k&&docTa(k[1]).n>=2?`VẼ NGƯỜI: ${x.ten} = ${k[1].slice(0,220)}`:null;}const D=String(tl||'').normalize('NFC').split(/\r?\n/).map(l=>l.trim().replace(/^(?:[-•*>]\s+|\d+[.)]\s+|\*\*)/,'').replace(/\*\*$/,'').trim());let dau=null;const ra=[];
  for(const l of D){const m=l.match(/^VẼ\s+(ĐỒ|CẢNH)\s*:\s*(.+)$/i);if(m)ra.push(dau=[/cảnh/i.test(m[1])?'canh':'do',m[2].split('|').map(s=>s.trim()),[]]);else if(dau&&LENH_KHUON.test(l))dau[2].push(l.slice(0,160));}
  const q=ra.find(r=>r[0]===x.loai&&r[1][0].toLowerCase()===x.ten)||ra.find(r=>r[0]===x.loai);if(!q)return null;const y=q[1].slice(1).join(' | ');
+ // AI hay chép cả buổi vào biển hiệu: "TIỆM TRÀ ĐÊM" -> "TIỆM TRÀ"
+ if(!/(đêm|tối|sáng|chiều)$/.test(x.ten))q[2]=q[2].map(l=>/^biển/i.test(l)?l.replace(/\s+(BUỔI\s+)?(ĐÊM|TỐI|SÁNG|CHIỀU)(?=\s*["”])/iu,''):l);
  if(x.loai==='do')return timKhuon(y.toLowerCase())?`VẼ ĐỒ: ${x.ten} | ${y}`:null;
  return xepPhong({ngoai:/ngoài/i.test(y),L:q[2]}).mon.length>=2?`VẼ CẢNH: ${x.ten} | ${y}\n${q[2].slice(0,8).join('\n')}`:null;}
 // AI bận thì máy tự ghép mẫu chung, lúc nào cũng có hình dùng được
 const DOAN_KHUON=[[/^(con|chú) /,'thú'],[/chai|bình|lọ nước/,'chai'],[/lọ|hũ|hộp thuốc/,'lọ'],[/cốc|ly|tách/,'cốc'],[/bát|tô|nồi|chè|cháo|phở|bún|mì/,'bát'],[/đĩa|bánh|cơm|món|thịt|xôi/,'đĩa'],[/thẻ|vé|phiếu|bưu thiếp/,'thẻ'],[/tờ|giấy|đơn|bản|thực đơn/,'tờ'],[/sách|vở|sổ|cuốn|quyển/,'sách'],[/gậy|cán|sào|cột|giáo/,'gậy'],[/máy|đài|điều khiển|điện/,'máy'],[/củ|dưa|cà/,'quả dài'],[/quả|trái|viên/,'quả tròn'],[/bó|nắm|rau|lúa|hành/,'bó'],[/vải|chăn|khăn|gối|chiếu/,'vải'],[/quả cầu|bóng/,'cầu'],[/thùng|xô|chậu/,'thùng'],[/túi|bịch|bao|giỏ/,'túi'],[/cái |chiếc /,'dụng cụ']];
-function veMau(x){const s=maBam(x.ten).charCodeAt(1)%7;if(x.loai==='do'){const k=(DOAN_KHUON.find(d=>d[0].test(x.ten))||[0,'hộp'])[1];return`VẼ ĐỒ: ${x.ten} | khuôn: ${k} | màu: ${VUI[s]} ${nhat(VUI[s],.6)}${/hộp|túi|thùng|tờ|sách/.test(k)?` | chữ: "${x.ten.replace(/^(cái|chiếc|quyển|tờ|cuốn) /,'').toUpperCase().slice(0,12)}"`:''}`;}
+function veMau(x){if(x.loai==='nguoi'){const h=parseInt(maBam(x.ten),36)>>>0,M=['đỏ','cam','xanh lá','xanh dương','tím','hồng','xanh ngọc'],nu=/(^|\s)(nữ|cô|chị|bà|mẹ|thím|dì)(\s|$)/.test(x.ten);return`VẼ NGƯỜI: ${x.ten} = ${/già|cụ|lão|ông/.test(x.ten)?nu?'bà':'ông':/bác|chú|cô|thím/.test(x.ten)?nu?'cô hàng xóm':'chú hàng xóm':nu?'bạn nữ':'bạn nam'}, ${['sơ mi','áo khoác','áo thun','sơ mi kẻ caro'][h%4]} ${M[(h>>3)%7]}, quần ${['đen','xanh đậm','nâu'][(h>>6)%3]}`;}const s=maBam(x.ten).charCodeAt(1)%7;if(x.loai==='do'){const k=(DOAN_KHUON.find(d=>d[0].test(x.ten))||[0,'hộp'])[1];return`VẼ ĐỒ: ${x.ten} | khuôn: ${k} | màu: ${VUI[s]} ${nhat(VUI[s],.6)}${/hộp|túi|thùng|tờ|sách/.test(k)?` | chữ: "${x.ten.replace(/^(cái|chiếc|quyển|tờ|cuốn) /,'').toUpperCase().slice(0,12)}"`:''}`;}
  const ng=/bãi|đường|sân|đồi|núi|rừng|vườn|cánh đồng|bờ|cầu|đảo|làng|phố|ngõ|hồ|suối|thác/.test(x.ten),tiem=/tiệm|quán|cửa hàng|hiệu|sạp|trung tâm|công ty|trạm|nhà hàng|siêu thị|shop/.test(x.ten);
  return ng?`VẼ CẢNH: ${x.ten} | ngoài trời | ${x.bu||'sáng'} | sàn #7fae5a ${/phố|đường|sân|cầu|ngõ/.test(x.ten)?'gạch':'cỏ'}\nsau: cây, ghế đá, cây\nbên: bụi cây, cột đèn`:`VẼ CẢNH: ${x.ten} | trong nhà | ${x.bu||'sáng'} | tường ${nhat(VUI[s],.72)} | sàn #c98c50 gỗ\n${tiem?`biển: "${x.ten.toUpperCase().slice(0,22)}" ${VUI[s]}\nsau: kệ hàng, quầy, kệ hàng\nbên: chậu cây, ghế chờ`:'sau: tủ, bàn dài\ntường: cửa sổ, tranh\nbên: chậu cây, ghế chờ'}`;}
 // bỏ một bản vẽ khỏi kịch bản
-function xoaVe(s,loai,ten){let bo_=0;return s.split(/\r?\n/).filter(l=>{const t=l.trim().normalize('NFC'),m=t.match(/^VẼ\s+(ĐỒ|CẢNH)\s*:\s*([^|]+)/i);if(m){bo_=(/cảnh/i.test(m[1])?'canh':'do')===loai&&m[2].trim().toLowerCase()===ten;return!bo_;}if(bo_&&(LENH_VE.test(t)||LENH_KHUON.test(t)))return false;if(t)bo_=0;return true;}).join('\n').trimEnd();}
+function xoaVe(s,loai,ten){let bo_=0;return s.split(/\r?\n/).filter(l=>{const t=l.trim().normalize('NFC'),m=t.match(/^VẼ\s+(ĐỒ|CẢNH)\s*:\s*([^|]+)/i),ng=t.match(/^VẼ\s+NGƯỜI\s*[:：]\s*([^=|]+)/iu);if(ng){bo_=0;return!(loai==='nguoi'&&bo(ng[1])===ten);}if(m){bo_=(/cảnh/i.test(m[1])?'canh':'do')===loai&&m[2].trim().toLowerCase()===ten;return!bo_;}if(bo_&&(LENH_VE.test(t)||LENH_KHUON.test(t)))return false;if(t)bo_=0;return true;}).join('\n').trimEnd();}

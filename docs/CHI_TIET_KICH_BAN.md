@@ -104,3 +104,9 @@ VẼ ĐỒ: củ gừng | khuôn: quả dài | màu: #d8a860 #c8904a
 - `sau`: món sát tường sau; `tường`: món treo; `bên`: hai bên; `trần`: món treo trần; `biển`: biển hiệu. Tên món nằm ở `anime/khuon.js` (`mon(...)`).
 - Khuôn đồ cầm tay nằm ở `KHUON` trong `anime/cam_tay2.js`.
 - Thêm hẳn một cảnh có sẵn: chép một khối trong `CANH_KHUON` ở `anime/canh_khuon.js`, sửa vài dòng chữ là xong.
+
+### Nhân vật ghép từ lời tả
+`VAI: Bác Tư = bảo vệ già râu bạc đeo kính; Lan = cô bán hoa; Bình = bạn nam béo áo sọc đỏ đội mũ len vàng`
+
+Máy hiểu: tóc (xù, chải, búi, dài, hói, trọc) và màu, râu, ria, kính, loại áo và màu, quần, váy, tạp dề, mũ, béo, gầy, cao, thấp, da ngăm, nam, nữ. Hơn 100 nghề có sẵn trong `NGHE` ở `anime/ghep_vai.js`, mỗi nghề là một câu tả.
+Nghề chưa có thì trang nhờ AI tả hộ, thêm vào cuối kịch bản: `VẼ NGƯỜI: người nuôi ong = chú hàng xóm, áo khoác #f4f0e0, quần trắng, mũ rơm vàng, có ria`.
