@@ -5,9 +5,8 @@ VAI: Vua nhỏ = Vĩnh Thụy lúc nhỏ; Bảo Đại = vua Bảo Đại; Nam P
 CẢNH: điện Thái Hòa | Vua nhỏ, Quan
 Vua nhỏ (lo, run): Mười hai tuổi, ta đã phải ngồi lên chiếc ngai này.
 CHỮ: HUẾ, NĂM 1926
-[Quan: cúi chào]
 Quan (lạnh, chắp tay): Muôn tâu, từ nay người là hoàng đế Bảo Đại!
-Vua nhỏ (buồn, cúi đầu): Nhưng ta chỉ muốn được đi học tiếp thôi.
+Vua nhỏ (buồn, thở dài): Nhưng ta chỉ muốn được đi học tiếp thôi.
 
 CẢNH: điện Thái Hòa | Bảo Đại, Quan
 CHỮ: NĂM 1932
@@ -29,7 +28,7 @@ CHỮ: 17 THÁNG 8 NĂM 1945
 Quan (sốc, giơ tay): Muôn tâu, cả nước đã đứng lên rồi!
 [Bảo Đại: suy nghĩ, lạnh]
 Bảo Đại (lạnh, cầm tờ chiếu): Trẫm ưng làm dân một nước độc lập, hơn làm vua một nước nô lệ.
-Quan (khóc, cúi chào): Muôn tâu, thần đã hiểu.
+Quan (khóc, lau nước mắt): Muôn tâu, thần đã hiểu.
 
 CẢNH: Ngọ Môn, chiều | Bảo Đại, Đại diện
 CHỮ: 30 THÁNG 8 NĂM 1945
