@@ -6,7 +6,7 @@ import PH_PAGE from './phim_hay.html';
 import KT_PAGE from './kich_tinh.html';
 import AM_PAGE from './anime.html';
 import SUA_CANH from './sua_canh.html';     // bảng sửa từng cảnh
-import { MODEL_VIET, tenModel, vietKichBan } from './viet.js';
+import { MODELS, vietKichBan } from './viet.js';
 import CHUNG from './chung.html';           // thanh chuyển phần mềm, lưu vào Ảnh, xem phim trong trang: dùng chung cho mọi trang
 
 const WF = 'render.yml';
@@ -69,12 +69,11 @@ async function rawFile(env, path) {
   return gh(env, `/contents/${path}`, { headers: { accept: 'application/vnd.github.raw' } });
 }
 
-// ---------- Claude viết kịch bản (cần CLAUDE_KEY) ----------
-// Claude không nhận yêu cầu từ vài nơi (vd máy chủ Hồng Kông gần Việt Nam) -> gọi qua Durable Object đặt ở Mỹ
+// ---------- AI viết kịch bản: chạy trong Durable Object, xem viet.js ----------
 export class AiProxy {
   constructor(state, env) { this.env = env; }
   async fetch(req) {
-    if (new URL(req.url).pathname === '/viet') return vietKichBan(this.env.CLAUDE_KEY, await req.json());
+    if (new URL(req.url).pathname === '/viet') return vietKichBan(this.env.AI, await req.json());
     return new Response('', { status: 404 });
   }
 }
@@ -544,7 +543,7 @@ export default {
         }
         return json({ ok: true });
       }
-      if (p === '/api/kho') return json({ ...(await khoData(env)), ai: !!env.CLAUDE_KEY, link: !!env.SUPADATA_KEY });
+      if (p === '/api/kho') return json({ ...(await khoData(env)), ai: !!env.AI, link: !!env.SUPADATA_KEY });
       let m = p.match(/^\/img\/a\/truong\/([a-z0-9_]+)\/([a-z0-9_]+\.(jpe?g|png|webp))$/i);
       if (m) {
         const r = await rawFile(env, `engine/assets/truong/${m[1]}/${m[2]}`);
@@ -696,10 +695,10 @@ export default {
         if (!r.ok) return err('Không lưu được giọng: ' + r.status, 500);
         return json({ ok: true, file: `${safe}.${e}` });
       }
-      // ---------- Claude viết kịch bản, dùng chung cho mọi trang; phần gọi Claude ở viet.js ----------
-      if (p === '/api/viet' && req.method === 'GET') return json({ co: !!env.CLAUDE_KEY, model: tenModel(MODEL_VIET) });
+      // ---------- AI miễn phí của Cloudflare viết kịch bản, dùng chung cho mọi trang; phần gọi AI ở viet.js ----------
+      if (p === '/api/viet' && req.method === 'GET') return json({ co: !!env.AI, model: MODELS[0].ten });
       if (p === '/api/viet' && req.method === 'POST') {
-        if (!env.CLAUDE_KEY) return err('Chưa gắn khóa Claude (CLAUDE_KEY).', 400);
+        if (!env.AI) return err('Chưa bật AI của Cloudflare.', 503);
         const d = await req.json(), lenh = String(d.lenh || ''); let system = String(d.system || '');
         if (lenh.trim().length < 20) return err('Thiếu nội dung.');
         if (lenh.length + system.length > 200000) return err('Câu lệnh quá dài.');
@@ -710,7 +709,7 @@ export default {
             '\n\nTrả kịch bản (kể cả phần KIỂM TRA) trong MỘT khối ``` duy nhất.';
         }
         const stub = env.AIPROXY.get(env.AIPROXY.idFromName('ai-wnam'), { locationHint: 'wnam' });
-        return stub.fetch('https://proxy/viet', { method: 'POST', body: JSON.stringify({ lenh, system, tim: !!d.tim }) });
+        return stub.fetch('https://proxy/viet', { method: 'POST', body: JSON.stringify({ lenh, system, ma: String(d.ma || '') }) });
       }
       if (p === '/api/nghethu' && req.method === 'GET') {
         const rel = await ghJson(env, '/releases/tags/giong-mau');

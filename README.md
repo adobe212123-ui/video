@@ -82,7 +82,6 @@ Trong kho của bạn: **Settings** → **Secrets and variables** → **Actions*
 | `GH_PAT` | Chìa khóa GitHub | Có |
 | `CF_API_TOKEN` | Chìa khóa Cloudflare | Có |
 | `APP_PASSWORD` | Mật khẩu vào trang web, bạn tự đặt, nên dài và khó đoán | Có |
-| `CLAUDE_KEY` | Khóa Claude API, cho nút "Claude viết kịch bản" ở mọi trang. Tính tiền theo lượt. Đổi model: `MODEL_VIET` trong `web/src/viet.js` | Không |
 | `SUPADATA_KEY` | Khóa [Supadata](https://supadata.ai), để lấy lời từ link video | Không |
 
 Không viết chìa khóa vào bất kỳ tệp nào trong kho.

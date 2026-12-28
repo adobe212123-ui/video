@@ -180,7 +180,7 @@
       <label>Thông tin chính thức anh có (dán nguyên văn + link nguồn)</label>
       <textarea id="facts" placeholder="Dán nội dung thông báo, trang web trường, kèm đường link..."></textarea>
       <p class="row">
-        <button class="btn" id="aiBtn" onclick="aiWrite()">Claude viết kịch bản <small style="opacity:.75;font-weight:400">(<span data-model>Claude</span>, tính tiền theo lượt)</small></button>
+        <button class="btn" id="aiBtn" onclick="aiWrite()">AI viết kịch bản <small style="opacity:.75;font-weight:400">(<span data-model>AI</span>, miễn phí)</small></button>
         <button class="btn or" onclick="copyPrompt()">Chép câu lệnh</button>
         <button class="btn ghost hide" id="suaTruong" onclick="copySuaTruong()">Chép lệnh sửa bài cho hay hơn</button>
         <a class="btn ghost" href="https://chatgpt.com/" target="_blank" rel="noopener">Mở ChatGPT</a>
@@ -602,14 +602,18 @@ ${RULES}
 THÔNG TIN:
 ${facts || '(chưa có — hãy dùng nguồn chính thức và ghi link)'}${schoolPart()}`;
 }
+// AI miễn phí không tra được web: chỉ được dùng thông tin anh dán vào
+const KHONG_WEB = `
+
+QUAN TRỌNG: bạn KHÔNG tra được web. Chỉ dùng con số, ngày tháng, đường link có trong phần THÔNG TIN ở trên. Thiếu thì viết chung chung, không đưa con số, không bịa link; ở phần KIỂM TRA ghi rõ điều gì cần người viết tự tra lại.`;
 async function aiWrite() {
   const xong = () => $('script').scrollIntoView({ behavior: 'smooth', block: 'center' });
   if (KIND === 'truong') {
     if (!tenTruong()) return alert('Gõ tên trường trước.');
-    return claudeViet({ nut: $('aiBtn'), o: $('script'), lenh: lenhTruong(), tim: 1, kho: 1, xong });
+    return aiViet({ nut: $('aiBtn'), o: $('script'), lenh: lenhTruong() + KHONG_WEB, kho: 1, xong });
   }
   if (!$('topic').value.trim()) return alert('Gõ chủ đề video trước.');
-  return claudeViet({ nut: $('aiBtn'), o: $('script'), lenh: promptText(), tim: 1, kho: 1, xong });
+  return aiViet({ nut: $('aiBtn'), o: $('script'), lenh: promptText() + KHONG_WEB, kho: 1, xong });
 }
 async function copyGpt() {
   const t = `Bạn là biên tập viên kịch bản video vẽ tay (dọc 9:16, TikTok/Reels) của trung tâm Du Học Hải Dương (du học Đài Loan và Hàn Quốc). Người dùng sẽ gửi chủ đề, độ dài, và có thể kèm thông tin/link. Nhiệm vụ: trả về DUY NHẤT kịch bản đúng định dạng dưới đây để dán thẳng vào phần mềm, không chào hỏi, không giải thích thêm.

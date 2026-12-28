@@ -56,28 +56,32 @@ window.layLoiVideo=async(url,bao)=>{const K='loi_viec',cu=()=>{try{return JSON.p
  for(;;){const s=Math.round((Date.now()-t0)/1000);if(s>900)throw Error('Video quá dài, chưa chép xong. Lát nữa bấm Lấy lời lại, máy sẽ lấy tiếp.');bao&&bao(s);await new Promise(k=>setTimeout(k,4000))
   try{d=await goi('/api/chep-loi/'+job)}catch(e){if(e.ma===422||e.ma===400||e.ma===401){nho({});throw e}continue}
   if(d.text){nho({});return d.text}}}
-// ---- Claude viết kịch bản: chữ hiện dần vào ô o, có tên model đang viết. nguyen=1: giữ cả câu trả lời, không tách khối mã
+// ---- AI miễn phí viết kịch bản: chữ hiện dần vào ô o, có tên model đang viết. nguyen=1: giữ cả câu trả lời, không tách khối mã
+// kiem: hàm trả về câu lệnh sửa nếu kịch bản còn chỗ máy không dựng được, trả '' nếu đã ổn; AI được tự sửa một lần
 const lopKb=s=>{const K=[...s.matchAll(/```[^\n`]*\n([\s\S]*?)(?:\n```|$)/g)].map(m=>m[1]);return(K.length?K.join('\n\n'):s).trim()}
-let clChay=null
-window.claudeViet=async({nut,o,lenh,system,tim,kho,nguyen,viec='viết kịch bản',xong})=>{if(clChay)return false
- const K=nut.closest('.ds,.lenh,.hang,.row,p')||nut;let H=K.nextElementSibling;if(!H||!H.classList.contains('clviet')){H=document.createElement('div');H.className='clviet';H.setAttribute('role','status');H.innerHTML='<div><b></b><span></span></div><button type=button></button>';K.after(H)}
- const b=H.querySelector('b'),sp=H.querySelector('span'),n=H.querySelector('button'),cu=o.value,t0=Date.now(),dh=clChay=new AbortController();let model='Claude',lam='nghi',chu='',ket=null
- const gio=()=>{const s=Math.round((Date.now()-t0)/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},ve=()=>{b.textContent=model+({nghi:' đang nghĩ',tim:' đang tìm nguồn chính thức',viet:' đang '+viec})[lam];const c=chu.trim()?chu.trim().split(/\s+/).length:0;sp.textContent=gio()+(c?' · đã viết '+c+' chữ':'')}
- H.dataset.k='chay';n.hidden=false;n.textContent='Dừng';n.onclick=()=>dh.abort();nut.disabled=true;ve();const dem=setInterval(ve,1000)
- try{const r=await fetch('/api/viet',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({lenh,system,tim,kho}),signal:dh.signal})
+let aiChay=null
+window.aiViet=async(q)=>{if(aiChay)return false
+ const{nut,o,lenh,system,kho,nguyen,viec='viết kịch bản',kiem,xong,ma}=q,K=nut.closest('.ds,.lenh,.hang,.row,p')||nut;let H=K.nextElementSibling;if(!H||!H.classList.contains('clviet')){H=document.createElement('div');H.className='clviet';H.setAttribute('role','status');H.innerHTML='<div><b></b><span></span></div>';K.after(H)}
+ for(const x of H.querySelectorAll('button'))x.remove();const nutMoi=(t,f)=>{const n=document.createElement('button');n.type='button';n.textContent=t;n.onclick=f;H.append(n);return n}
+ const b=H.querySelector('b'),sp=H.querySelector('span'),cu=o.value,t0=Date.now(),dh=aiChay=new AbortController(),bao=()=>o.dispatchEvent(new Event('input',{bubbles:true}));let model='AI',maM='',lam='nghi',dang=viec,chu=''
+ const gio=()=>{const s=Math.round((Date.now()-t0)/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},ve=()=>{b.textContent=model+(lam==='nghi'?' đang nghĩ':' đang '+dang);const c=chu.trim()?chu.trim().split(/\s+/).length:0;sp.textContent=gio()+(c?' · đã viết '+c+' chữ':'')}
+ const goi=async(lenh,ma)=>{chu='';lam='nghi';let ket=null;const r=await fetch('/api/viet',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({lenh,system,kho,ma}),signal:dh.signal})
   if(!r.ok)throw Error((await r.json().catch(()=>({}))).error||'Lỗi '+r.status)
   const d=r.body.getReader(),g=new TextDecoder();let dam=''
-  for(;;){const{done,value}=await d.read();if(done)break;dam+=g.decode(value,{stream:true});const L=dam.split('\n');dam=L.pop();for(const l of L){if(!l)continue;const x=JSON.parse(l);if(x.loi)throw Error(x.loi);if(x.model)model=x.model;if(x.viec)lam=x.viec;if(x.xong){ket=x;chu=x.chu}else if(x.chu)chu+=x.chu}
+  for(;;){const{done,value}=await d.read();if(done)break;dam+=g.decode(value,{stream:true});const L=dam.split('\n');dam=L.pop();for(const l of L){if(!l)continue;const x=JSON.parse(l);if(x.loi)throw Error(x.loi);if(x.lai)chu='';if(x.model)model=x.model;if(x.ma)maM=x.ma;if(x.viec)lam=x.viec;if(x.xong){ket=x;chu=x.chu}else if(x.chu)chu+=x.chu}
    if(chu){o.value=nguyen?chu.trim():lopKb(chu);o.scrollTop=o.scrollHeight}ve()}
-  if(!ket)throw Error('Mất kết nối giữa chừng, hãy bấm lại.')
-  o.value=nguyen?chu.trim():lopKb(chu);o.dispatchEvent(new Event('input',{bubbles:true}))
-  H.dataset.k='xong';b.textContent=model+' đã '+viec+' xong';sp.textContent='Mất '+gio()+(ket.gia==null?'':', tốn khoảng '+ket.gia.toFixed(3).replace('.',',')+' đô')+(ket.cat?'. Bài dài quá nên bị cắt cuối, hãy chọn phim ngắn hơn.':'. Đọc lại một lượt trước khi dựng.')
-  n.hidden=!cu.trim();n.textContent='Lấy lại bản cũ';n.onclick=()=>{o.value=cu;o.dispatchEvent(new Event('input',{bubbles:true}));H.remove()}
-  return true}
- catch(e){o.value=cu;H.dataset.k='loi';const dung=e.name==='AbortError';b.textContent=dung?'Đã dừng':'Chưa viết được';sp.textContent=dung?'Kịch bản cũ vẫn giữ nguyên.':/CLAUDE_KEY\)\.$/.test(e.message)?'Trang chưa gắn khóa Claude. Trên GitHub: Settings, Secrets and variables, Actions, thêm CLAUDE_KEY rồi chạy lại Dang trang web.':e.message;n.hidden=true;return false}
- finally{clearInterval(dem);clChay=null;nut.disabled=false;if(H.dataset.k==='xong'&&xong)xong()}}
+  if(!ket)throw Error('Mất kết nối giữa chừng, hãy bấm lại.');o.value=nguyen?chu.trim():lopKb(chu);bao();return ket}
+ H.dataset.k='chay';const dung=nutMoi('Dừng',()=>dh.abort());nut.disabled=true;ve();const dem=setInterval(ve,1000);let ok=false
+ try{let ket=await goi(lenh,ma),them=''
+  if(kiem&&!ket.cat){const sua=await kiem();if(sua){const truoc=o.value;dang='sửa chỗ chưa đúng dạng';try{const k2=await goi(sua+'\n\nKỊCH BẢN HIỆN TẠI:\n```\n'+truoc+'\n```',maM);if(k2.cat||o.value.length<truoc.length*.6)throw 0;ket=k2;them=await kiem()?' Vẫn còn chỗ cần xem lại ở dưới ô kịch bản.':''}catch(e){if(e&&e.name==='AbortError')throw e;o.value=truoc;bao();them=' Còn chỗ cần xem lại ở dưới ô kịch bản.'}}}
+  H.dataset.k='xong';dung.remove();b.textContent=model+' đã '+viec+' xong';sp.textContent='Mất '+gio()+', miễn phí.'+(ket.cat?' Bài dài quá nên bị cắt cuối, hãy chọn phim ngắn hơn.':them||' Đọc lại một lượt trước khi dựng.')
+  if(!nguyen)nutMoi('Thử AI khác',()=>window.aiViet({...q,ma:{gemma:'sealion',sealion:'gptoss',gptoss:'gemma'}[maM]}));if(cu.trim())nutMoi('Lấy lại bản cũ',()=>{o.value=cu;bao();H.remove()})
+  ok=true}
+ catch(e){o.value=cu;bao();dung.remove();H.dataset.k='loi';const ng=e.name==='AbortError';b.textContent=ng?'Đã dừng':'Chưa viết được';sp.textContent=ng?'Kịch bản cũ vẫn giữ nguyên.':e.message}
+ finally{clearInterval(dem);aiChay=null;nut.disabled=false}
+ if(ok&&xong)xong();return ok}
 // ghi tên model vào chỗ [data-model]
-addEventListener('DOMContentLoaded',()=>fetch('/api/viet').then(r=>r.ok?r.json():null).then(d=>{if(d)for(const e of document.querySelectorAll('[data-model]'))e.textContent=d.model+(d.co?'':', chưa gắn khóa')}).catch(()=>{}))
+addEventListener('DOMContentLoaded',()=>fetch('/api/viet').then(r=>r.ok?r.json():null).then(d=>{if(d)for(const e of document.querySelectorAll('[data-model]'))e.textContent=d.model}).catch(()=>{}))
 // ---- lưu vào Ảnh: tải ngay trong trang, xong thì chạm một lần nữa để mở bảng "Lưu video" của máy. Không rời trang.
 const DA=new Map()
 async function lay(url,bao){if(DA.has(url))return DA.get(url);const r=await fetch(url);if(!r.ok)throw 0;const tong=+r.headers.get('content-length')||0,ten=((r.headers.get('content-disposition')||'').match(/filename="([^"]+)"/)||[])[1],anh=/image/.test(r.headers.get('content-type')||''),P=[];let co=0;if(r.body&&r.body.getReader){const d=r.body.getReader();for(;;){const{done,value}=await d.read();if(done)break;P.push(value);co+=value.length;bao(tong?Math.min(99,Math.round(co/tong*100)):0,co)}}else P.push(await r.blob());const f=new File(P,ten||(anh?'anh_bia.jpg':'phim.mp4'),{type:anh?'image/jpeg':'video/mp4'});if(DA.size>1)DA.delete(DA.keys().next().value);DA.set(url,f);return f}

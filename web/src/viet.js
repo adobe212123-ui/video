@@ -1,72 +1,63 @@
-// Claude viết kịch bản cho mọi trang. Chạy trong Durable Object đặt ở Mỹ (AiProxy), trả chữ về dần theo từng dòng JSON:
-// {model} model đang chạy · {viec:'nghi'|'tim'|'viet'} · {chu} chữ mới · {xong,chu,model,...} · {loi}
-import Anthropic from '@anthropic-ai/sdk';
+// AI viết kịch bản cho mọi trang, dùng Workers AI của Cloudflare: gói miễn phí có 10.000 Neuron mỗi ngày, hết thì báo lỗi chứ không trừ tiền.
+// Chạy trong Durable Object (AiProxy) vì phải đọc nhiều chữ, Worker miễn phí chỉ có 10 ms CPU mỗi lượt.
+// Trả chữ về dần, mỗi dòng một JSON: {model, ma} · {viec:'nghi'|'viet'} · {lai:1} bỏ chữ cũ, đổi model · {chu} · {xong, chu, model, ma} · {loi}
+export const MODELS = [
+  { ma: 'gemma', ten: 'Gemma 4 26B', id: '@cf/google/gemma-4-26b-a4b-it', them: { max_completion_tokens: 12000 } },
+  { ma: 'sealion', ten: 'SEA-LION v4 27B', id: '@cf/aisingapore/gemma-sea-lion-v4-27b-it', them: { max_tokens: 12000 } },
+  { ma: 'gptoss', ten: 'GPT-OSS 120B', id: '@cf/openai/gpt-oss-120b', them: { max_tokens: 12000 } },
+];
 
-export const MODEL_VIET = 'claude-opus-5-6';
-const GIA = { vao: 4, ra: 20, tim: 0.01 };          // đô cho 1 triệu token vào / ra của MODEL_VIET, và cho mỗi lượt tìm web
-const NGUON = ['roc-taiwan.org', 'studyintaiwan.org', 'edu.tw', 'gov.tw', 'go.kr', 'ac.kr', 'gov.vn', 'mofa.go.kr', 'studyinkorea.go.kr', 'hikorea.go.kr'];
-
-// claude-opus-5-6 -> Claude Opus 5.6
-export const tenModel = id => {
-  const m = String(id || '').match(/^claude-([a-z]+)-(\d+)(?:-(\d{1,2}))?(?!\d)/);
-  return m ? `Claude ${m[1][0].toUpperCase()}${m[1].slice(1)} ${m[2]}${m[3] ? '.' + m[3] : ''}` : String(id || 'Claude');
-};
-
-export function loiClaude(e) {
+const hetLuot = s => /neuron|daily|4006|quota/i.test(s);
+function loiAI(e) {
   const s = String(e && e.message || e);
-  if (/credit balance|billing/i.test(s)) return 'Tài khoản Claude API đã hết tiền. Vào platform.claude.com, mục Billing để nạp thêm.';
-  if (e instanceof Anthropic.AuthenticationError) return 'Khóa Claude (CLAUDE_KEY) sai hoặc đã bị xóa. Hãy tạo khóa mới.';
-  if (e instanceof Anthropic.PermissionDeniedError) return 'Khóa Claude này không có quyền dùng ' + tenModel(MODEL_VIET) + '.';
-  if (e instanceof Anthropic.NotFoundError) return 'Không tìm thấy model ' + tenModel(MODEL_VIET) + '.';
-  if (e instanceof Anthropic.RateLimitError) return 'Đang gọi Claude quá nhanh, chờ một phút rồi bấm lại.';
-  if (e instanceof Anthropic.BadRequestError) return 'Claude không nhận yêu cầu: ' + s.slice(0, 200);
-  if (e instanceof Anthropic.APIConnectionError) return 'Mất kết nối tới Claude, hãy bấm lại.';
-  if (e instanceof Anthropic.APIError) return 'Claude đang bận (' + (e.status || 'lỗi') + '), lát nữa bấm lại.';
-  return 'Claude gặp lỗi: ' + s.slice(0, 200);
+  if (hetLuot(s)) return 'Đã hết lượt AI miễn phí của hôm nay. Mai có lại (7 giờ sáng), hoặc dùng nút chép câu lệnh sang ChatGPT.';
+  return 'AI đang bận, lát nữa bấm lại. (' + s.slice(0, 160) + ')';
 }
 
-export function vietKichBan(khoa, { lenh, system, tim }) {
-  const client = new Anthropic({ apiKey: String(khoa).trim() });
+// Mỗi model trả một kiểu: chat (choices.delta), kiểu cũ (response), Responses API (output_text.delta)
+export function docDong(d) {
+  const c = d.choices && d.choices[0], x = c && (c.delta || c.message) || {};
+  const nghi = !!(x.reasoning_content || x.reasoning || /reasoning/.test(d.type || ''));
+  let chu = typeof x.content === 'string' ? x.content : '';
+  if (!chu && !c && typeof d.response === 'string') chu = d.response;
+  if (!chu && d.type === 'response.output_text.delta') chu = d.delta || '';
+  return { chu, nghi, cat: !!c && c.finish_reason === 'length' };
+}
+
+export function vietKichBan(ai, { lenh, system, ma }) {
   const { readable, writable } = new TransformStream();
   const w = writable.getWriter(), enc = new TextEncoder();
   const gui = o => w.write(enc.encode(JSON.stringify(o) + '\n'));
-  let dang = null;
-  w.closed.catch(() => { if (dang) dang.abort(); });       // người dùng bấm Dừng hoặc tắt trang: ngừng gọi, khỏi tốn tiền
+  let doc = null;
+  w.closed.catch(() => { if (doc) doc.cancel().catch(() => {}); });     // bấm Dừng hoặc tắt trang: ngừng luôn, khỏi phí lượt
   (async () => {
-    const messages = [{ role: 'user', content: lenh }], dung = { vao: 0, ra: 0, tim: 0 };
-    let chu = '', cuoi = null, model = MODEL_VIET;
-    await gui({ model: tenModel(model), viec: 'nghi' });
-    for (let luot = 0; luot < 5; luot++) {
-      dang = client.beta.messages.stream({
-        model: MODEL_VIET, max_tokens: 64000, output_config: { effort: 'medium' },
-        betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
-        ...(system ? { system } : {}),
-        ...(tim ? { tools: [{ type: 'web_search_20260318', name: 'web_search', max_uses: 6, allowed_domains: NGUON }] } : {}),
-        messages,
-      });
-      for await (const ev of dang) {
-        if (ev.type === 'message_start') { model = ev.message.model; await gui({ model: tenModel(model) }); }
-        else if (ev.type === 'content_block_start') {
-          const b = ev.content_block;
-          if (b.type === 'fallback') { model = b.to.model; await gui({ model: tenModel(model) }); }
-          else if (b.type === 'server_tool_use') await gui({ viec: 'tim' });
-          else if (b.type === 'thinking') await gui({ viec: 'nghi' });
-          else if (b.type === 'text') await gui({ viec: 'viet' });
-        } else if (ev.type === 'content_block_delta' && ev.delta.type === 'text_delta') { chu += ev.delta.text; await gui({ chu: ev.delta.text }); }
-      }
-      cuoi = await dang.finalMessage();
-      const u = cuoi.usage;
-      dung.vao += (u.input_tokens || 0) + (u.cache_creation_input_tokens || 0) + (u.cache_read_input_tokens || 0);
-      dung.ra += u.output_tokens || 0; dung.tim += (u.server_tool_use && u.server_tool_use.web_search_requests) || 0;
-      if (cuoi.stop_reason !== 'pause_turn') break;
-      messages.push({ role: 'assistant', content: cuoi.content });
+    const dau = MODELS.findIndex(m => m.ma === ma), thu = dau < 0 ? MODELS : [...MODELS.slice(dau), ...MODELS.slice(0, dau)];
+    const messages = [...(system ? [{ role: 'system', content: system }] : []), { role: 'user', content: lenh }];
+    let loi = null;
+    for (const m of thu) {
+      let chu = '', cat = false, viec = '';
+      const lam = async v => { if (v !== viec) { viec = v; await gui({ viec: v }); } };
+      await gui({ model: m.ten, ma: m.ma, lai: 1 }); await lam('nghi');
+      try {
+        const s = await ai.run(m.id, { messages, stream: true, ...m.them });
+        doc = s.getReader(); const g = new TextDecoder(); let dem = '';
+        for (;;) {
+          const { done, value } = await doc.read(); if (done) break;
+          dem += g.decode(value, { stream: true });
+          const L = dem.split('\n'); dem = L.pop();
+          for (const l of L) {
+            const t = l.replace(/^data:\s*/, '').trim();
+            if (l === t || !t || t === '[DONE]') continue;
+            const d = JSON.parse(t); if (d.error || d.errors) throw Error(JSON.stringify(d.error || d.errors));
+            const x = docDong(d); cat = cat || x.cat;
+            if (x.chu) { chu += x.chu; await lam('viet'); await gui({ chu: x.chu }); } else if (x.nghi) await lam('nghi');
+          }
+        }
+        if (chu.trim().length < 40) throw Error('AI không viết ra kịch bản');
+        return gui({ xong: 1, chu, model: m.ten, ma: m.ma, cat });
+      } catch (e) { loi = e; if (hetLuot(String(e && e.message || e))) break; }
     }
-    if (cuoi.stop_reason === 'refusal') return gui({ loi: 'Claude từ chối viết nội dung này. Hãy đổi ý tưởng rồi thử lại.' });
-    if (!chu.trim()) return gui({ loi: 'Claude chưa viết ra chữ nào, hãy bấm lại.' });
-    await gui({
-      xong: 1, chu, model: tenModel(model), cat: cuoi.stop_reason === 'max_tokens',
-      gia: model.startsWith(MODEL_VIET) ? (dung.vao * GIA.vao + dung.ra * GIA.ra) / 1e6 + dung.tim * GIA.tim : null,
-    });
-  })().catch(e => gui({ loi: loiClaude(e) }).catch(() => {})).finally(() => w.close().catch(() => {}));
+    await gui({ loi: loiAI(loi) });
+  })().catch(e => gui({ loi: loiAI(e) }).catch(() => {})).finally(() => w.close().catch(() => {}));
   return new Response(readable, { headers: { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-store' } });
 }
