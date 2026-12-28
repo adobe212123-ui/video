@@ -2,9 +2,11 @@ name = "hdvetay"
 main = "src/worker.js"
 compatibility_date = "2025-01-01"
 workers_dev = true
+# Tên miền riêng: Cloudflare tự tạo bản ghi DNS và chứng chỉ HTTPS
+routes = [{ pattern = "anime.haimy.io.vn", custom_domain = true }]
 
 [vars]
-REPO = "kenhgt247/video"
+REPO = "adobe212123-ui/video"
 # Nhánh của kho Phim-hay dùng để dựng phim hoạt hình 2D
 PH_REF = "main"
 
