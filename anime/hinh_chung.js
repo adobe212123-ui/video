@@ -616,6 +616,40 @@ KHO.rung_cu_chi={ten:'Rừng Củ Chi, nắp hầm bí mật',kenh:'duhoc',goi:[
   // lá khô phủ kín đất
   for(let i=0;i<1500;i++){const a=-5+R()*10,b=.4+Math.pow(R(),1.3)*9;if(Math.abs(a-x)<.27&&Math.abs(b-z)<.21)continue;L.la([a,.012+R()*.02,b],[(R()-.5)*.5,1,(R()-.5)*.5-.15],.10+R()*.07,RL.thu[(R()*4)|0],0,R,.5);}thamCo(L,-8,8,3.4,13,900,{h:.12,mau:['#6f7a3a','#8a8f48','#a8a55c','#5a6a34']});}};
 
+// CẢNH CUNG ĐÌNH HUẾ: điện Thái Hòa, cửa Ngọ Môn, thư phòng của vua
+KHO.dien_thai_hoa={...KHO.cung_vua,ten:'Điện Thái Hòa, ngai vàng',kenh:'lichsu',goi:['điện thái hòa','ngai vàng triều nguyễn','cung vua huế','triều đình huế','trong hoàng cung huế'],
+ anh(g){KHO.cung_vua.anh(g);o_(g,1220,0,800,300,'#7a1a18');g.lineWidth=16;g.strokeStyle='#f0c25a';g.strokeRect(1236,16,768,268);g.fillStyle='#ffe08a';g.font=`900 112px T,${FTQ}`;g.fillText('ĐIỆN THÁI HÒA',1620,158,720);}};
+// người dân đứng xa: thân, đầu, nón lá
+const danXa=(L,x,z,c,non,s=1)=>{L.tien(x,0,z,[[.17*s,0],[.20*s,.5*s],[.17*s,1.05*s],[.07*s,1.22*s]],c,0,{n:12});L.mem(x,1.38*s,z,.13*s,.15*s,.13*s,'#e0a878',0,1);if(non)L.tien(x,1.42*s,z,[[.30*s,0],[.0,.22*s]],'#efe0b0',11,{n:16});else L.mem(x,1.45*s,z+.02,.135*s,.11*s,.135*s,'#2a2028',0,1);};
+KHO.ngo_mon={ten:'Cửa Ngọ Môn, Huế',kenh:'lichsu',goi:['ngọ môn','cửa ngọ môn','cổng ngọ môn','hoàng thành huế','kinh thành huế','trước hoàng cung huế'],buoi:['chieu','sang'],ngoaiTroi:1,troi:1,nui:0,dx:500,thu:['nam',-.3,2.7,.2],cam:{y:1.5,z:-1.6,hor:1060},
+ anh(g){o_(g,0,0,900,260,'#8a1f1c');g.lineWidth=18;g.strokeStyle='#f0c25a';g.strokeRect(14,14,872,232);g.fillStyle='#ffe08a';g.font=`900 150px T,${FTQ}`;g.fillText('NGỌ MÔN',450,136,800);},
+ dung(L){L.hop(-14,-.1,-2,14,0,26,'#cbb28c',.3);L.mat([[-1.0,.005,-2],[1.0,.005,-2],[1.0,.005,11.5],[-1.0,.005,11.5]],'#dccaa8',12);const z=11.5,h=3.1;
+  // nền đài đá gạch, hai cánh chữ U
+  L.hop(-6.2,0,z,6.2,h,z+4,'#b3917a',.5);L.hop(-6.2,0,z-.03,6.2,.55,z+.01,'#a39c92',12);L.hop(-6.25,h-.12,z-.10,6.25,h+.02,z+4,'#d8cbb0',12);for(const g of[-1,1]){const a=g*6.2,b=g*4.35;L.hop(Math.min(a,b),0,z-2.6,Math.max(a,b),h,z,'#a98772',.5);L.hop(Math.min(a,b)-.03,h-.12,z-2.7,Math.max(a,b)+.03,h+.02,z,'#d8cbb0',12);L.hop(Math.min(a,b),0,z-2.63,Math.max(a,b),.5,z-2.6,'#a39c92',12);}
+  // ba cửa giữa, cửa vua đi sơn vàng
+  for(const[x,w,hh,c]of[[0,1.15,2.05,'#c8963a'],[-1.75,.85,1.75,'#7a2420'],[1.75,.85,1.75,'#7a2420']]){L.hop(x-w/2-.13,0,z-.09,x+w/2+.13,hh+.14,z-.03,'#c9c0b0',12);L.hop(x-w/2,0,z-.12,x+w/2,hh,z-.08,'#2a1814');for(const s of[-1,1]){L.hop(x+s*w/4-w/4+.03,.02,z-.15,x+s*w/4+w/4-.03,hh-.04,z-.11,c,3);for(let i=0;i<4;i++)for(let k=0;k<2;k++)L.mem(x+s*w/4+(k-.5)*w*.22,.35+i*hh*.22,z-.16,.03,.03,.02,'#f0d080',0,1);}}
+  bien(L,-.72,2.36,z-.13,.72,2.86,uv(0,0,900,260),0);
+  // lan can gạch hoa men xanh
+  for(let i=0;i<27;i++){const x=-5.95+i*.458;L.hop(x-.05,h,z-.06,x+.05,h+.36,z+.02,'#d8cbb0');if(i<26)L.hop(x+.06,h+.06,z-.03,x+.40,h+.28,z-.01,i%2?'#3f8a78':'#c8a24a');}L.hop(-6.05,h+.34,z-.08,6.05,h+.42,z+.04,'#d8cbb0');
+  // lầu Ngũ Phụng: hai tầng, mái giữa ngói vàng, hai bên ngói xanh
+  const y=h;for(let i=0;i<9;i++){const x=-4.4+i*1.1;L.ong([x,y,z+.9],[x,y+1.65,z+.9],.085,.08,'#b02a24',0,14);L.tien(x,y,z+.9,[[.14,0],[.14,.08],[.10,.12]],'#c9b8a0',12,{n:14});}L.hop(-4.4,y,z+1.6,4.4,y+1.65,z+1.7,'#8a2a22',1);for(let i=0;i<7;i++){const x=-3.3+i*1.1;L.hop(x-.36,y+.1,z+1.55,x+.36,y+1.4,z+1.6,'#6a2018',3);for(const a of[-.17,.17])L.hop(x+a-.13,y+.55,z+1.53,x+a+.13,y+1.28,z+1.56,'#e8b86a');}L.hop(-4.5,y+1.55,z+.82,4.5,y+1.72,z+.98,'#1f6a5a');
+  const mai=(x0,x1,ya,yb,za,zb,c)=>{const k=(x1-x0)*.10;L.mai([x0,ya,za],[x1,ya,za],[x1-k,yb,zb],[x0+k,yb,zb],c,10,{cong:.42});};mai(-5.2,-1.5,y+1.62,y+2.5,z+.35,z+1.7,'#3f8a68');mai(1.5,5.2,y+1.62,y+2.5,z+.35,z+1.7,'#3f8a68');mai(-1.95,1.95,y+1.78,y+2.8,z+.25,z+1.7,'#e0a236');
+  L.hop(-3.2,y+2.35,z+1.7,3.2,y+3.35,z+1.8,'#8a2a22',1);for(let i=0;i<7;i++){const x=-2.7+i*.9;L.ong([x,y+2.3,z+1.55],[x,y+3.35,z+1.55],.06,.06,'#b02a24',0,10);if(i<6)L.hop(x+.2,y+2.6,z+1.66,x+.7,y+3.2,z+1.7,'#e8b86a');}mai(-3.9,-1.0,y+3.3,y+4.15,z+1.0,z+2.2,'#3f8a68');mai(1.0,3.9,y+3.3,y+4.15,z+1.0,z+2.2,'#3f8a68');mai(-1.6,1.6,y+3.45,y+4.6,z+.9,z+2.2,'#e0a236');L.hop(-1.5,y+4.56,z+2.12,1.5,y+4.68,z+2.28,'#f0c860');for(const g of[-1,1])L.ong([g*1.45,y+4.62,z+2.2],[g*1.72,y+5.05,z+2.2],.08,.015,'#f0c860',0,8);
+  // cờ đuôi nheo, hàng cây, dân đứng hai bên
+  for(const g of[-1,1])for(let i=0;i<4;i++){const zz=5.0+i*1.7,X=g*(2.35+.25*i);L.ong([X,0,zz],[X,3.0,zz],.03,.022,'#8a5a34',0,8);L.vai(X-.02,X+.5,2.05,2.92,zz,.04,1.4,['#e0a83a','#c8362c'][i%2]);}
+  const R=sr(21),C=['#5a4038','#f0ece0','#3a3a4a','#8a6a4c','#6a4a5a','#d8d0c0'];for(const g of[-1,1])for(let i=0;i<22;i++){const x=g*(1.75+R()*3.0),zz=5.6+R()*3.6;danXa(L,x,zz,C[(R()*6)|0],R()<.45,.92+R()*.16);}for(const g of[-1,1]){cayTan(L,g*8.6,13,{h:4.2,r:2.1,la:'laDa'});cayTan(L,g*7.6,8.5,{h:3.4,r:1.6});}}};
+KHO.thu_phong_vua={ten:'Thư phòng của vua, cung Huế',kenh:'lichsu',goi:['thư phòng','thư phòng của vua','phòng làm việc của vua','điện kiến trung','phòng sách của vua'],buoi:['nha','nhaSang'],den:[.95,1.55,3.5],sang:{nha:2.5,nhaSang:1.4},loc:'dem',thu:['nam',-.7,2.8,-.3],cam:{y:1.38,z:-1.3,hor:970},hat:['bui'],quang:{nha:[[.98,1.18,3.72,1.1,'255,205,120',.7]]},
+ anh(g){o_(g,0,0,500,640,'#d8b25a');o_(g,34,34,432,572,'#e8d8b0');g.fillStyle='#5f8f6a';g.fillRect(34,380,432,226);g.fillStyle='#c8605a';g.beginPath();g.moveTo(120,400);g.lineTo(380,400);g.lineTo(330,310);g.lineTo(170,310);g.fill();g.fillStyle='#e0a83a';g.fillRect(180,400,140,90);g.fillStyle='#8fb8d8';g.beginPath();g.arc(360,140,50,0,7);g.fill();},
+ dung(L,b){const T=b==='nha';phongHop(L,{x:2.5,z:5,h:3.3,t:'#d9c08a',s:'#8a4f34',sm:2,tr_:'#efe2c4'});L.hop(-2.5,0,4.93,2.5,.95,4.97,'#7a4630',3);L.hop(-2.5,.93,4.90,2.5,1.0,4.97,'#c8963a');L.hop(-2.47,0,-1.2,-2.44,.95,5,'#7a4630',3);L.hop(2.44,0,-1.2,2.47,.95,5,'#7a4630',3);L.hop(-2.5,3.12,4.86,2.5,3.3,4.97,'#c8963a');
+  // cửa sổ kiểu Tây, rèm đỏ
+  cuaSo(L,-1.05,1.15,4.93,1.05,1.65,{k:'#f0e6cc',sang:!T,n:2});for(const g of[-1,1])L.vai(-1.05+g*.62-.17,-1.05+g*.62+.17,.55,2.98,4.78,.045,3,'#a8282c');L.hop(-1.95,2.95,4.74,-.15,3.05,4.84,'#c8963a');
+  // tranh và tủ sách
+  bien(L,.30,1.45,4.90,1.0,2.35,uv(0,0,500,640),0);L.hop(1.35,0,4.45,2.42,2.65,4.93,'#5a3220',3,{b:1});const R=sr(14),S=['#a8322c','#2f5a8a','#3f7a5a','#c8963a','#6a3a6a','#e8dcc0'];for(let i=0;i<5;i++){L.hop(1.42,.10+i*.50,4.42,2.36,.52+i*.50,4.46,'#2f1a12');let x=1.45;while(x<2.28){const w=.045+R()*.045,h=.26+R()*.12;L.hop(x,.11+i*.50,4.37,x+w,.11+i*.50+h,4.44,S[(R()*6)|0]);x+=w+.008;}}
+  // bàn viết, đèn, giấy, bút
+  ban(L,.85,3.75,1.35,.66,.74,'#8a4a2c');L.hop(.30,.745,3.55,.72,.752,3.88,'#fbf2d8');L.hop(.52,.752,3.50,.78,.758,3.80,'#f4e2a8');L.ong([.70,.77,3.60],[.78,.98,3.68],.010,.004,'#2a2a3a',0,6);L.tien(.80,.745,3.66,[[.04,0],[.045,.04],[.025,.06]],'#22263a',0,{n:14});L.tien(1.25,.74,3.8,[[.10,0],[.11,.02],[.025,.05],[.022,.30]],'#c8963a',0,{n:18});L.tien(1.25,1.02,3.8,[[.19,0],[.10,.20],[.09,.20]],T?'#ffe3a0':'#f4e6c0',T?6:0,{n:24});ghe(L,.95,4.25,{w:.46,h:.44,c:'#a8322c'});L.hop(.73,.44,4.44,1.17,1.18,4.50,'#a8322c',4);
+  // bình sứ, thảm
+  L.tien(-2.05,0,4.35,[[.13,0],[.22,.22],[.25,.48],[.15,.70],[.11,.80],[.16,.88]],['#f4f4f8','#3f6fb0','#f4f4f8','#3f6fb0','#f4f4f8','#f4f4f8'],0,{n:24});L.hop(-1.7,.0,1.2,1.7,.012,4.1,'#a8322c',4);L.hop(-1.55,.012,1.35,1.55,.016,3.95,'#c8605a',4);}};
+
 // ĐỒ VẬT CẦM TAY VÀ ĐỒ TỰ VẼ.
 // Mỗi đồ: {ten, goi[], cam, ve(L,A)}. Đơn vị mét, người cao 1,9. x: phải người xem, y: lên, z dương: ra xa người xem. Gốc (0,0,0) là chỗ tay nắm; đồ đặt đất thì gốc ở giữa đáy.
 // cam: 'mot' một tay · 'hai' hai tay · 'dai' vật dài dựng đứng · 'xach' xách bên hông · 'keo' kéo dưới đất · 'dat' đặt dưới đất
