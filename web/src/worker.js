@@ -708,7 +708,7 @@ export default {
             kho.names.map(n => `${n}: ${(kho.meta[n] && kho.meta[n].ten) || n.replace(/_/g, ' ')}`).join('\n') +
             '\n\nTrả kịch bản (kể cả phần KIỂM TRA) trong MỘT khối ``` duy nhất.';
         }
-        const stub = env.AIPROXY.get(env.AIPROXY.idFromName('ai-wnam'), { locationHint: 'wnam' });
+        const stub = env.AIPROXY.get(env.AIPROXY.newUniqueId());       // mỗi lượt một máy mới: không dính mã cũ sau khi đăng bản mới
         return stub.fetch('https://proxy/viet', { method: 'POST', body: JSON.stringify({ lenh, system, ma: String(d.ma || '') }) });
       }
       if (p === '/api/nghethu' && req.method === 'GET') {
