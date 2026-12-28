@@ -285,6 +285,7 @@ const trang = h => new Response(h.replace(/(<\/body>\s*)?<\/html>\s*$/, () => CH
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    if (url.protocol === 'http:') { url.protocol = 'https:'; return Response.redirect(url.href, 308); }   // không để mật khẩu đi qua http
     const p = url.pathname;
     if (p === '/' || p === '/index.html') {
       return trang(PAGE);
