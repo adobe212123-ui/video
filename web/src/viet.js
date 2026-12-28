@@ -2,8 +2,9 @@
 // Chạy trong Durable Object (AiProxy) vì phải đọc nhiều chữ, Worker miễn phí chỉ có 10 ms CPU mỗi lượt.
 // Trả chữ về dần, mỗi dòng một JSON: {model, ma} · {viec:'nghi'|'viet'} · {lai:1} bỏ chữ cũ, đổi model · {chu} · {xong, chu, model, ma} · {loi}
 export const MODELS = [
-  { ma: 'gemma', ten: 'Gemma 4 26B', id: '@cf/google/gemma-4-26b-a4b-it', them: { max_completion_tokens: 12000 } },
+  // SEA-LION luyện riêng cho tiếng Đông Nam Á, viết 1 phút phim mất chừng 15 giây. Gemma mà để nghĩ thì quá 1 phút rưỡi chưa ra chữ.
   { ma: 'sealion', ten: 'SEA-LION v4 27B', id: '@cf/aisingapore/gemma-sea-lion-v4-27b-it', them: { max_tokens: 12000 } },
+  { ma: 'gemma', ten: 'Gemma 4 26B', id: '@cf/google/gemma-4-26b-a4b-it', them: { max_completion_tokens: 12000, chat_template_kwargs: { enable_thinking: false } } },
   { ma: 'gptoss', ten: 'GPT-OSS 120B', id: '@cf/openai/gpt-oss-120b', them: { max_tokens: 12000 } },
 ];
 
