@@ -6,15 +6,15 @@ VAI: Anh Ba = du kích; Chị Út = nữ du kích; Má Tám = bà má; Minh = na
 NGƯỜI KỂ: lời dẫn
 
 CẢNH: rừng Củ Chi, sáng | Anh Ba
-KỂ: Ngay dưới chân người lính này là cả một thế giới. | Anh Ba (lạnh, chỉ tay)
+KỂ: Ngay dưới chân anh du kích này là cả một thế giới. | Anh Ba (lạnh, chỉ tay)
 KỂ: Nhìn quanh, chỉ thấy rừng thưa và lá khô. | Anh Ba (bình thường, đi)
 KỂ: Nhưng gạt lớp lá ra, sẽ thấy một nắp gỗ nhỏ xíu. | Anh Ba (cười, ngồi)
 KỂ: Giấu khéo đến mức đứng ngay bên cạnh cũng không nhận ra. | Anh Ba (cười, khoanh tay)
-KỂ: Bên dưới là địa đạo Củ Chi, cách trung tâm Sài Gòn chừng bảy mươi cây số. | Anh Ba (lạnh, giơ tay)
+KỂ: Bên dưới là địa đạo Củ Chi, cách trung tâm Sài Gòn chừng bảy mươi cây số. | Anh Ba (lạnh, chỉ tay)
 
 CẢNH: địa đạo | Anh Ba, Chị Út
-KỂ: Khoảng hai trăm năm mươi cây số đường hầm, đào hoàn toàn bằng tay. | Anh Ba (lạnh, cầm cuốc); Chị Út (bình thường)
-KỂ: Chỉ có cuốc, có xẻng, và những đôi tay chai sạn. | Chị Út (lạnh, cầm cuốc)
+KỂ: Khoảng hai trăm năm mươi cây số đường hầm, đào hoàn toàn bằng tay. | Anh Ba (lạnh, cầm xẻng); Chị Út (bình thường)
+KỂ: Chỉ có cuốc, có xẻng, và những đôi tay chai sạn. | Chị Út (lạnh, cầm xẻng)
 KỂ: Đất đào lên phải giấu đi ngay trong đêm, để không ai phát hiện. | Chị Út (lo, che miệng); Anh Ba (lạnh, cầm đèn dầu)
 KỂ: Hầm có nhiều tầng. Đường rất hẹp, nhiều đoạn phải bò mới qua được. | Anh Ba (bình thường, lau mồ hôi)
 KỂ: Không khí xuống hầm qua những lỗ nhỏ, giấu trong các ụ mối. | Chị Út (bình thường, thở dài); Anh Ba (bình thường, cầm đèn dầu)
@@ -30,10 +30,10 @@ KỂ: Vậy mà ai cũng nhường nhau miếng cuối cùng. | Chị Út (cư�
 
 CẢNH: địa đạo | Anh Ba, Chị Út
 KỂ: Rồi bom dội xuống. | Anh Ba (sốc, ôm đầu); Chị Út (sốc, ôm đầu)
-KỂ: Đất rung, đèn chao, cả hầm nín thở. | Chị Út (sốc, run)
+KỂ: Đất rung, đèn chao, cả hầm nín thở. | Chị Út (sốc, che miệng)
 KỂ: Có người vừa mới cười đó, đã không bao giờ trở lên mặt đất nữa. | Chị Út (khóc, chắp tay); Anh Ba (buồn, cúi đầu)
-KỂ: Người ở lại lau nước mắt, rồi đào tiếp. | Chị Út (buồn, lau nước mắt); Anh Ba (lạnh, cầm cuốc)
-KỂ: Mỗi ngày một chút, từng gang tay một. | Anh Ba (lạnh, cầm cuốc)
+KỂ: Người ở lại lau nước mắt, rồi đào tiếp. | Chị Út (buồn, lau nước mắt); Anh Ba (lạnh, cầm xẻng)
+KỂ: Mỗi ngày một chút, từng gang tay một. | Anh Ba (lạnh, cầm xẻng)
 
 CẢNH: rừng Củ Chi, chiều | Minh
 KỂ: Hôm nay, rừng đã xanh trở lại. | Minh (bình thường, đi)

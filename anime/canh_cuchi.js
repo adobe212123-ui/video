@@ -5,7 +5,7 @@ function vomDat(L,r,h,z0,z1,s=3){const n=15,dz=.42,m=Math.round((z1-z0)/dz),R=sr
  for(let j=0;j<=m;j++){const z=z0+j*dz,H=[];for(let i=0;i<=n;i++){const a=Math.PI*i/n,k=(R()-.5)*.10,x=-Math.cos(a)*(r+k),y=Math.pow(Math.sin(a),.62)*(h+k*.8);H.push([x+.10*Math.sin(z*.9),i===0||i===n?-.02:y,z+(R()-.5)*.08]);}G.push(H);}
  for(let j=0;j<m;j++)for(let i=0;i<n;i++)L.mat([G[j][i],G[j][i+1],G[j+1][i+1],G[j+1][i]],DAT_HAM[(R()*4)|0],13);
  // vết cuốc trên vách
- for(let i=0;i<46;i++){const a=.25+R()*2.65,z=z0+2+R()*(z1-z0-2.4),x=-Math.cos(a)*(r-.03)+.10*Math.sin(z*.9),y=Math.pow(Math.sin(a),.62)*(h-.03);L.ong([x,y,z],[x+(R()-.5)*.12,y-.10-R()*.10,z+.05],.016,.006,'#5e3a24',0,5);}
+ for(let i=0;i<46;i++){const t=R(),a=t<.5?.25+t*1.3:3.54-t*1.3,z=z0+2+R()*(z1-z0-2.4),x=-Math.cos(a)*(r-.03)+.10*Math.sin(z*.9),y=Math.pow(Math.sin(a),.62)*(h-.03);L.ong([x,y,z],[x+(R()-.5)*.12,y-.10-R()*.10,z+.05],.016,.006,'#5e3a24',0,5);}
  L.hop(-r-.3,-.1,z0,r+.3,0,z1,'#7a5034',13);for(let i=0;i<40;i++)da(L,(R()-.5)*2*(r-.15),-.03,z0+1.6+R()*(z1-z0-2),.03+R()*.05,DAT_HAM[(R()*4)|0],i);}
 // cuối hầm: vách đất có miệng ngách tối om
 function vachCuoi(L,r,h,z,lx=.35){L.hop(-r-.4,-.1,z,r+.4,h+.4,z+.1,'#6e4629',13);L.tien(lx,.0,z-.02,[[0,0]],'#1a100c');const n=16,P=(i,k)=>{const a=Math.PI*i/n;return[lx-Math.cos(a)*.52*k,Math.sin(a)*1.05*k,z-.03];};for(let i=0;i<n;i++){L.mat([P(i,1),P(i+1,1),[lx,.0,z-.03],[lx,.0,z-.03]],'#1c110d',6);L.ong(P(i,1.04),P(i+1,1.04),.055,.055,'#5e3a24',13,7);}}
@@ -14,7 +14,7 @@ const khungGo=(L,x,z,h,c='#8a6440')=>{for(const s of[-1,1])L.ong([s*x,0,z],[s*(x
 const denDau=(L,x,y,z,s=1)=>{L.tien(x,y,z,[[.055*s,0],[.075*s,.02*s],[.07*s,.07*s],[.03*s,.09*s],[.035*s,.11*s]],'#7a8a5a',0,{n:18});L.mem(x,y+.155*s,z,.018*s,.045*s,.018*s,'#ffd86a',6,1);L.tien(x,y+.11*s,z,[[.036*s,0],[.050*s,.05*s],[.026*s,.12*s]],'#ffe9b0',6,{n:16});};
 const hocTuong=(L,x,y,z)=>{const s=Math.sign(x);L.mem(x,y+.11,z,.10,.15,.17,'#4a2e1e',0,.9);L.hop(x-.13,y-.03,z-.16,x+.13,y,z+.16,'#8a6440',3);denDau(L,x-s*.06,y,z,1.05);};
 const baoGao=(L,x,z,s=1,g=0)=>{L.mem(x,.17*s,z,.26*s,.17*s,.20*s,'#d8c08a',4,.6);L.mem(x+.03+g,.42*s,z+.02,.24*s,.13*s,.19*s,'#cdb278',4,.6);};
-const CHUNG_HAM={kenh:'duhoc',buoi:['nha'],toi:1,cam:{y:1.28,z:-1.25,hor:965},hat:['bui'],loc:'dem',theo:{nha:{amb:[.74,.62,.60],MS:[1,.90,.74],MB:[.62,.52,.66],RIM:[1,.72,.42]}}};
+const CHUNG_HAM={kenh:'duhoc',buoi:['nha'],toi:1,cam:{y:1.28,z:-1.25,hor:965},hat:['bui'],loc:'dem',theo:{nha:{amb:[.92,.78,.74],MS:[1,.90,.74],MB:[.62,.52,.66],RIM:[1,.72,.42]}}};
 KHO.dia_dao={...CHUNG_HAM,ten:'Địa đạo Củ Chi, đường hầm',goi:['địa đạo','địa đạo củ chi','đường hầm','trong hầm','dưới hầm','lòng đất','trong địa đạo','hầm ngầm'],den:[-.92,1.35,3.5],sang:2.3,thu:['nam',.05,2.9,-.2],quang:[[-1.02,1.32,3.45,1.25,'255,180,90',.75],[.98,1.30,5.6,.8,'255,170,80',.6]],
  dung(L){vomDat(L,1.42,2.35,-1.6,7.6,3);vachCuoi(L,1.42,2.35,7.6,.30);for(const z of[1.9,4.3,6.4])khungGo(L,1.24,z,1.98);hocTuong(L,-1.22,1.18,3.5);hocTuong(L,1.20,1.16,5.6);baoGao(L,1.02,3.25,.9);baoGao(L,1.05,3.8,.8,-.05);
   // giỏ xúc đất và cái xẻng dựng vách
